@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#3d6b4f">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="BLW Calendar">
+<link rel="manifest" id="manifest-placeholder">
+<title>BLW Meal Calendar</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: system-ui, sans-serif; background: #f4f4f1; color: #1a1a1a; font-size: 15px; }
+  .header { background: #3d6b4f; color: white; padding: 16px; text-align: center; position: sticky; top: 0; z-index: 10; }
+  .header h1 { font-size: 17px; font-weight: 600; }
+  .header p { font-size: 12px; opacity: 0.8; margin-top: 2px; }
+  .week-tabs { display: flex; overflow-x: auto; gap: 8px; padding: 12px 16px; background: white; border-bottom: 1px solid #e5e5e5; scrollbar-width: none; }
+  .week-tabs::-webkit-scrollbar { display: none; }
+  .week-tab { flex-shrink: 0; padding: 7px 18px; border-radius: 20px; border: 1.5px solid #ddd; background: white; cursor: pointer; font-size: 14px; font-weight: 500; }
+  .week-tab.active { background: #3d6b4f; color: white; border-color: #3d6b4f; }
+  .day-section { margin: 12px 12px 0; background: white; border-radius: 14px; border: 1px solid #e5e5e5; overflow: hidden; }
+  .day-header { background: #3d6b4f; color: white; padding: 10px 14px; font-size: 14px; font-weight: 600; }
+  .meal-row { padding: 10px 14px; border-bottom: 1px solid #f0f0f0; }
+  .meal-row:last-child { border-bottom: none; }
+  .meal-label { font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.6px; color: #999; margin-bottom: 3px; }
+  .meal-name { font-size: 14px; color: #1a1a1a; line-height: 1.4; }
+  .tags { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 5px; }
+  .tag { font-size: 11px; padding: 2px 8px; border-radius: 10px; font-weight: 500; }
+  .tag-egg { background: #fff3e0; color: #b45309; }
+  .tag-peanut { background: #fef9c3; color: #854d0e; }
+  .tag-tree-nut { background: #f0fdf4; color: #166534; }
+  .tag-wheat { background: #fff1f2; color: #9f1239; }
+  .tag-soy { background: #eff6ff; color: #1d4ed8; }
+  .tag-fish { background: #ecfeff; color: #0e7490; }
+  .tag-shellfish { background: #fdf4ff; color: #7e22ce; }
+  .tag-sesame { background: #fef3c7; color: #92400e; }
+  .legend { margin: 12px; background: white; border-radius: 14px; border: 1px solid #e5e5e5; padding: 12px 14px; }
+  .legend-title { font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; color: #999; margin-bottom: 8px; }
+  .legend-grid { display: flex; flex-wrap: wrap; gap: 6px; }
+  .legend-item { display: flex; align-items: center; gap: 5px; font-size: 12px; }
+  .legend-dot { width: 9px; height: 9px; border-radius: 50%; flex-shrink: 0; }
+  .safety { margin: 12px; background: #fff8e1; border: 1px solid #ffe082; border-radius: 14px; padding: 12px 14px; font-size: 13px; color: #6d4c00; line-height: 1.7; }
+  .safety-title { font-weight: 700; margin-bottom: 6px; font-size: 13px; }
+  .install-banner { display: none; position: fixed; bottom: 16px; left: 12px; right: 12px; background: #3d6b4f; color: white; border-radius: 14px; padding: 14px 16px; z-index: 100; box-shadow: 0 4px 20px rgba(0,0,0,0.2); }
+  .install-banner p { font-size: 14px; margin-bottom: 10px; }
+  .install-banner .btns { display: flex; gap: 8px; }
+  .install-banner button { flex: 1; padding: 9px; border-radius: 8px; font-size: 14px; font-weight: 600; cursor: pointer; border: none; }
+  .btn-install { background: white; color: #3d6b4f; }
+  .btn-dismiss { background: rgba(255,255,255,0.2); color: white; }
+  .pb { padding-bottom: 32px; }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <h1>🥦 BLW Meal Calendar</h1>
+  <p>6 months+ · No dairy · All major allergens</p>
+</div>
+
+<div class="week-tabs" id="tabs"></div>
+
+<div class="legend">
+  <div class="legend-title">Allergen key</div>
+  <div class="legend-grid">
+    <span class="legend-item"><span class="legend-dot" style="background:#b45309"></span>Egg</span>
+    <span class="legend-item"><span class="legend-dot" style="background:#854d0e"></span>Peanut</span>
+    <span class="legend-item"><span class="legend-dot" style="background:#166534"></span>Tree nut</span>
+    <span class="legend-item"><span class="legend-dot" style="background:#9f1239"></span>Wheat</span>
+    <span class="legend-item"><span class="legend-dot" style="background:#1d4ed8"></span>Soy</span>
+    <span class="legend-item"><span class="legend-dot" style="background:#0e7490"></span>Fish</span>
+    <span class="legend-item"><span class="legend-dot" style="background:#7e22ce"></span>Shellfish</span>
+    <span class="legend-item"><span class="legend-dot" style="background:#92400e"></span>Sesame</span>
+  </div>
+</div>
+
+<div id="days-container"></div>
+
+<div class="safety">
+  <div class="safety-title">⚠️ Safety reminders</div>
+  No honey before 12 months · No added salt or sugar · All foods soft enough to squash between fingers · Cut grapes & tomatoes into quarters · Thin nut butters with water or breast milk · Always supervise meals · Introduce one new allergen at a time, wait 3 days before the next
+</div>
+
+<div class="pb"></div>
+
+<!-- Install Banner -->
+<div class="install-banner" id="installBanner">
+  <p>📲 Add BLW Calendar to your home screen for quick access!</p>
+  <div class="btns">
+    <button class="btn-install" id="btnInstall">Install App</button>
+    <button class="btn-dismiss" id="btnDismiss">Not now</button>
+  </div>
+</div>
+
+<script>
+// ── Manifest (injected inline as blob so single-file works) ──
+const manifest = {
+  name: "BLW Meal Calendar",
+  short_name: "BLW Calendar",
+  description: "4-week baby-led weaning meal plan with allergen tracking",
+  start_url: ".",
+  display: "standalone",
+  background_color: "#f4f4f1",
+  theme_color: "#3d6b4f",
+  icons: [
+    { src: "data:image/svg+xml," + encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'><rect width='192' height='192' rx='40' fill='%233d6b4f'/><text y='130' x='96' text-anchor='middle' font-size='110'>🥦</text></svg>`), sizes: "192x192", type: "image/svg+xml" },
+    { src: "data:image/svg+xml," + encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'><rect width='512' height='512' rx='100' fill='%233d6b4f'/><text y='360' x='256' text-anchor='middle' font-size='300'>🥦</text></svg>`), sizes: "512x512", type: "image/svg+xml" }
+  ]
+};
+const blob = new Blob([JSON.stringify(manifest)], {type: 'application/json'});
+const url = URL.createObjectURL(blob);
+document.getElementById('manifest-placeholder').setAttribute('href', url);
+
+// ── Service Worker ──
+if ('serviceWorker' in navigator) {
+  const swCode = `
+    const CACHE = 'blw-v1';
+    self.addEventListener('install', e => {
+      e.waitUntil(caches.open(CACHE).then(c => c.addAll(['/'])));
+      self.skipWaiting();
+    });
+    self.addEventListener('fetch', e => {
+      e.respondWith(caches.match(e.request).then(r => r || fetch(e.request).catch(() => caches.match('/'))));
+    });
+  `;
+  const swBlob = new Blob([swCode], {type: 'application/javascript'});
+  const swUrl = URL.createObjectURL(swBlob);
+  navigator.serviceWorker.register(swUrl).catch(() => {});
+}
+
+// ── Install Prompt ──
+let deferredPrompt;
+window.addEventListener('beforeinstallprompt', e => {
+  e.preventDefault();
+  deferredPrompt = e;
+  document.getElementById('installBanner').style.display = 'block';
+});
+document.getElementById('btnInstall').addEventListener('click', () => {
+  if (deferredPrompt) { deferredPrompt.prompt(); deferredPrompt.userChoice.then(() => { deferredPrompt = null; }); }
+  document.getElementById('installBanner').style.display = 'none';
+});
+document.getElementById('btnDismiss').addEventListener('click', () => {
+  document.getElementById('installBanner').style.display = 'none';
+});
+
+// ── Meal Data ──
+const weeks = [
+  [
+    { day: "Monday", meals: [
+      { label: "Breakfast", name: "Scrambled egg strips + mashed avocado", tags: [["Egg","egg"]] },
+      { label: "Lunch", name: "Soft steamed broccoli + sweet potato spears", tags: [] },
+      { label: "Dinner", name: "Soft salmon flakes + mashed peas", tags: [["Fish","fish"]] }
+    ]},
+    { day: "Tuesday", meals: [
+      { label: "Breakfast", name: "Soft oat porridge fingers + banana", tags: [["Wheat","wheat"]] },
+      { label: "Lunch", name: "Steamed carrot sticks + mashed butternut squash", tags: [] },
+      { label: "Dinner", name: "Soft tofu cubes + steamed green beans", tags: [["Soy","soy"]] }
+    ]},
+    { day: "Wednesday", meals: [
+      { label: "Breakfast", name: "Scrambled egg + soft pear slices", tags: [["Egg","egg"]] },
+      { label: "Lunch", name: "Thin peanut butter on soft toast strips", tags: [["Peanut","peanut"],["Wheat","wheat"]] },
+      { label: "Dinner", name: "Flaked cod + mashed sweet potato", tags: [["Fish","fish"]] }
+    ]},
+    { day: "Thursday", meals: [
+      { label: "Breakfast", name: "Mashed banana pancake (egg)", tags: [["Egg","egg"]] },
+      { label: "Lunch", name: "Soft roasted zucchini + mashed lentils", tags: [] },
+      { label: "Dinner", name: "Soft pasta in tomato sauce", tags: [["Wheat","wheat"]] }
+    ]},
+    { day: "Friday", meals: [
+      { label: "Breakfast", name: "Oat fingers + mashed mango", tags: [["Wheat","wheat"]] },
+      { label: "Lunch", name: "Soft tofu strips + steamed peas", tags: [["Soy","soy"]] },
+      { label: "Dinner", name: "Almond butter on soft rice cake strip", tags: [["Tree nut","tree-nut"]] }
+    ]},
+    { day: "Saturday", meals: [
+      { label: "Breakfast", name: "Egg omelette fingers + soft melon", tags: [["Egg","egg"]] },
+      { label: "Lunch", name: "Thin hummus + cucumber spears", tags: [] },
+      { label: "Dinner", name: "Soft shrimp pieces + mashed sweet potato", tags: [["Shellfish","shellfish"]] }
+    ]},
+    { day: "Sunday", meals: [
+      { label: "Breakfast", name: "Tahini on soft toast strips", tags: [["Sesame","sesame"],["Wheat","wheat"]] },
+      { label: "Lunch", name: "Soft salmon + steamed broccoli", tags: [["Fish","fish"]] },
+      { label: "Dinner", name: "Soft pasta + peas + olive oil", tags: [["Wheat","wheat"]] }
+    ]}
+  ],
+  [
+    { day: "Monday", meals: [
+      { label: "Breakfast", name: "Scrambled egg + soft peach slices", tags: [["Egg","egg"]] },
+      { label: "Lunch", name: "Peanut butter soft toast fingers", tags: [["Peanut","peanut"],["Wheat","wheat"]] },
+      { label: "Dinner", name: "Flaked trout + mashed parsnip", tags: [["Fish","fish"]] }
+    ]},
+    { day: "Tuesday", meals: [
+      { label: "Breakfast", name: "Oat banana fingers", tags: [["Wheat","wheat"]] },
+      { label: "Lunch", name: "Soft tofu + roasted soft carrot", tags: [["Soy","soy"]] },
+      { label: "Dinner", name: "Walnut-dusted soft zucchini fingers", tags: [["Tree nut","tree-nut"]] }
+    ]},
+    { day: "Wednesday", meals: [
+      { label: "Breakfast", name: "Egg & banana mini pancakes", tags: [["Egg","egg"]] },
+      { label: "Lunch", name: "Soft pasta with olive oil & peas", tags: [["Wheat","wheat"]] },
+      { label: "Dinner", name: "Soft shrimp + mashed butternut", tags: [["Shellfish","shellfish"]] }
+    ]},
+    { day: "Thursday", meals: [
+      { label: "Breakfast", name: "Tahini-drizzled soft toast strip", tags: [["Sesame","sesame"],["Wheat","wheat"]] },
+      { label: "Lunch", name: "Mashed edamame + steamed carrot", tags: [["Soy","soy"]] },
+      { label: "Dinner", name: "Baked salmon flakes + sweet potato mash", tags: [["Fish","fish"]] }
+    ]},
+    { day: "Friday", meals: [
+      { label: "Breakfast", name: "Scrambled egg + soft kiwi", tags: [["Egg","egg"]] },
+      { label: "Lunch", name: "Almond butter soft rice cake", tags: [["Tree nut","tree-nut"]] },
+      { label: "Dinner", name: "Soft soy noodles + steamed broccoli", tags: [["Soy","soy"],["Wheat","wheat"]] }
+    ]},
+    { day: "Saturday", meals: [
+      { label: "Breakfast", name: "Oat fingers + mashed banana", tags: [["Wheat","wheat"]] },
+      { label: "Lunch", name: "Peanut butter + soft pear", tags: [["Peanut","peanut"]] },
+      { label: "Dinner", name: "Crab flakes + mashed avocado", tags: [["Shellfish","shellfish"]] }
+    ]},
+    { day: "Sunday", meals: [
+      { label: "Breakfast", name: "Egg omelette + soft mango", tags: [["Egg","egg"]] },
+      { label: "Lunch", name: "Sesame soft breadstick + cucumber", tags: [["Sesame","sesame"],["Wheat","wheat"]] },
+      { label: "Dinner", name: "Soft lentil patties + steamed peas", tags: [] }
+    ]}
+  ],
+  [
+    { day: "Monday", meals: [
+      { label: "Breakfast", name: "Egg & oat pancake fingers", tags: [["Egg","egg"],["Wheat","wheat"]] },
+      { label: "Lunch", name: "Soft tofu + steamed sweet potato", tags: [["Soy","soy"]] },
+      { label: "Dinner", name: "Salmon + soft pasta", tags: [["Fish","fish"],["Wheat","wheat"]] }
+    ]},
+    { day: "Tuesday", meals: [
+      { label: "Breakfast", name: "Tahini banana toast strips", tags: [["Sesame","sesame"],["Wheat","wheat"]] },
+      { label: "Lunch", name: "Peanut butter on soft apple slices", tags: [["Peanut","peanut"]] },
+      { label: "Dinner", name: "Soft shrimp + carrot mash", tags: [["Shellfish","shellfish"]] }
+    ]},
+    { day: "Wednesday", meals: [
+      { label: "Breakfast", name: "Scrambled egg + soft melon", tags: [["Egg","egg"]] },
+      { label: "Lunch", name: "Almond butter soft oat bar", tags: [["Tree nut","tree-nut"],["Wheat","wheat"]] },
+      { label: "Dinner", name: "Flaked cod + mashed peas", tags: [["Fish","fish"]] }
+    ]},
+    { day: "Thursday", meals: [
+      { label: "Breakfast", name: "Oat fingers + mashed strawberry", tags: [["Wheat","wheat"]] },
+      { label: "Lunch", name: "Edamame mash + soft steamed broccoli", tags: [["Soy","soy"]] },
+      { label: "Dinner", name: "Soft pasta with pea sauce", tags: [["Wheat","wheat"]] }
+    ]},
+    { day: "Friday", meals: [
+      { label: "Breakfast", name: "Egg & banana pancake", tags: [["Egg","egg"]] },
+      { label: "Lunch", name: "Cashew butter thin spread on soft toast", tags: [["Tree nut","tree-nut"],["Wheat","wheat"]] },
+      { label: "Dinner", name: "Soft crab meat + sweet potato spears", tags: [["Shellfish","shellfish"]] }
+    ]},
+    { day: "Saturday", meals: [
+      { label: "Breakfast", name: "Sesame oat fingers + banana", tags: [["Sesame","sesame"],["Wheat","wheat"]] },
+      { label: "Lunch", name: "Peanut butter + soft pear slices", tags: [["Peanut","peanut"]] },
+      { label: "Dinner", name: "Baked salmon + steamed zucchini", tags: [["Fish","fish"]] }
+    ]},
+    { day: "Sunday", meals: [
+      { label: "Breakfast", name: "Scrambled egg + soft kiwi", tags: [["Egg","egg"]] },
+      { label: "Lunch", name: "Soft tofu strips + mashed avocado", tags: [["Soy","soy"]] },
+      { label: "Dinner", name: "Soft lentil patties + roasted carrot", tags: [] }
+    ]}
+  ],
+  [
+    { day: "Monday", meals: [
+      { label: "Breakfast", name: "Egg oat fingers + peach", tags: [["Egg","egg"],["Wheat","wheat"]] },
+      { label: "Lunch", name: "Thin peanut butter + banana strips", tags: [["Peanut","peanut"]] },
+      { label: "Dinner", name: "Soft trout flakes + mashed parsnip", tags: [["Fish","fish"]] }
+    ]},
+    { day: "Tuesday", meals: [
+      { label: "Breakfast", name: "Tahini drizzle soft toast + avocado", tags: [["Sesame","sesame"],["Wheat","wheat"]] },
+      { label: "Lunch", name: "Soft edamame + carrot sticks", tags: [["Soy","soy"]] },
+      { label: "Dinner", name: "Soft shrimp + mashed sweet potato", tags: [["Shellfish","shellfish"]] }
+    ]},
+    { day: "Wednesday", meals: [
+      { label: "Breakfast", name: "Scrambled egg + soft papaya", tags: [["Egg","egg"]] },
+      { label: "Lunch", name: "Walnut powder on soft banana slices", tags: [["Tree nut","tree-nut"]] },
+      { label: "Dinner", name: "Soft pasta + flaked salmon", tags: [["Wheat","wheat"],["Fish","fish"]] }
+    ]},
+    { day: "Thursday", meals: [
+      { label: "Breakfast", name: "Oat & banana fingers", tags: [["Wheat","wheat"]] },
+      { label: "Lunch", name: "Soft tofu + steamed green beans", tags: [["Soy","soy"]] },
+      { label: "Dinner", name: "Almond butter on soft oat strip", tags: [["Tree nut","tree-nut"],["Wheat","wheat"]] }
+    ]},
+    { day: "Friday", meals: [
+      { label: "Breakfast", name: "Egg omelette fingers + soft mango", tags: [["Egg","egg"]] },
+      { label: "Lunch", name: "Sesame breadstick + cucumber spears", tags: [["Sesame","sesame"],["Wheat","wheat"]] },
+      { label: "Dinner", name: "Crab flakes + mashed avocado", tags: [["Shellfish","shellfish"]] }
+    ]},
+    { day: "Saturday", meals: [
+      { label: "Breakfast", name: "Peanut butter on soft toast + banana", tags: [["Peanut","peanut"],["Wheat","wheat"]] },
+      { label: "Lunch", name: "Flaked cod + steamed broccoli", tags: [["Fish","fish"]] },
+      { label: "Dinner", name: "Soft tofu noodles + pea mash", tags: [["Soy","soy"]] }
+    ]},
+    { day: "Sunday", meals: [
+      { label: "Breakfast", name: "Egg & oat pancake + soft pear", tags: [["Egg","egg"],["Wheat","wheat"]] },
+      { label: "Lunch", name: "Tahini hummus + soft carrot sticks", tags: [["Sesame","sesame"]] },
+      { label: "Dinner", name: "Soft lentil patties + sweet potato mash", tags: [] }
+    ]}
+  ]
+];
+
+let activeWeek = 0;
+
+function tag(label, cls) {
+  return `<span class="tag tag-${cls}">${label}</span>`;
+}
+
+function render() {
+  document.getElementById("tabs").innerHTML = weeks.map((_, i) =>
+    `<button class="week-tab ${i===activeWeek?'active':''}" onclick="sw(${i})">Week ${i+1}</button>`
+  ).join('');
+  document.getElementById("days-container").innerHTML = weeks[activeWeek].map(d => `
+    <div class="day-section">
+      <div class="day-header">${d.day}</div>
+      ${d.meals.map(m => `
+        <div class="meal-row">
+          <div class="meal-label">${m.label}</div>
+          <div class="meal-name">${m.name}</div>
+          ${m.tags.length ? `<div class="tags">${m.tags.map(([l,c])=>tag(l,c)).join('')}</div>` : ''}
+        </div>
+      `).join('')}
+    </div>
+  `).join('');
+}
+
+function sw(i) { activeWeek = i; render(); window.scrollTo({top:0,behavior:'smooth'}); }
+render();
+</script>
+</body>
+</html>
